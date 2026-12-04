@@ -1,0 +1,10 @@
+ticker,group,event,first_flag_filed,first_flag_year,lead_months,misstated_years
+MDXG,Medical devices,2018-06-07,2016-02-29,2015.0,27.3,[2016]
+OSIR,Medical devices,2015-11-20,2015-03-20,2014.0,8.1,[2014]
+SNCR,Software,2017-06-13,,,,"[2015, 2016]"
+SMCI,Computer hardware,2018-11-15,,,,"[2015, 2016]"
+GVA,Construction,2020-07-27,,,,"[2017, 2018]"
+PLUG,Fuel cells,2021-03-16,2019-03-13,2018.0,24.1,"[2018, 2019]"
+IDEX,Vehicles,2021-11-16,2018-03-30,2017.0,43.7,[2020]
+TUP,Consumer products,2023-03-16,,,,"[2020, 2021]"
+TIO,Agri-fintech,2023-12-26,2021-03-31,2020.0,32.9,[2022]

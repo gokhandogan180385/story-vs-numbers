@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story vs. Numbers</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --surface-0: #f4f3ef; --surface-1: #fcfcfb; --border: #e6e5e1;
+    --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #7a7974;
+    --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100;
+    --critical: #d03b3b; --warning: #fab219; --good: #0ca30c; --serious: #ec835a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --surface-0: #121211; --surface-1: #1a1a19; --border: #383835;
+      --text-primary: #ffffff; --text-secondary: #c3c2b7; --text-muted: #9c9b93;
+      --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
+    }
+  }
+  :root[data-theme="dark"] {
+    --surface-0: #121211; --surface-1: #1a1a19; --border: #383835;
+    --text-primary: #ffffff; --text-secondary: #c3c2b7; --text-muted: #9c9b93;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface-0); color: var(--text-primary);
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 20px 16px 8px; max-width: 1180px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .sub { color: var(--text-secondary); font-size: 13.5px; margin: 0; }
+  main { max-width: 1180px; margin: 0 auto; padding: 8px 16px 40px; }
+  .tabs { display: flex; gap: 6px; margin: 14px 0; flex-wrap: wrap; }
+  .tab { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
+         padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+  .tab[aria-selected="true"] { border-color: var(--s1); box-shadow: inset 0 -2px 0 var(--s1); font-weight: 600; }
+  .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  select { font-size: 15px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border);
+           background: var(--surface-1); color: var(--text-primary); max-width: 100%; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .card h3 { margin: 0 0 6px; font-size: 13px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+  .big { font-size: 26px; font-weight: 700; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px;
+          font-size: 13px; font-weight: 600; border: 1px solid var(--border); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin-top: 12px; }
+  .chartbox { position: relative; height: 230px; }
+  .reasons li { margin: 4px 0; }
+  .yr { font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--text-secondary); font-weight: 600; }
+  .muted { color: var(--text-muted); }
+  .scroll { overflow-x: auto; }
+  .note { font-size: 12.5px; color: var(--text-muted); margin-top: 10px; }
+  .hidden { display: none; }
+  button.theme { margin-left: auto; }
+  @media (max-width: 600px) { h1 { font-size: 20px; } .big { font-size: 22px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Story vs. Numbers</h1>
+  <p class="sub">Open-source early-warning system for financial reporting risk · public SEC EDGAR data · outputs are <b>risk flags, not accusations</b></p>
+</header>
+<main>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-company" aria-selected="true">Company view</button>
+    <button class="tab" role="tab" id="t-overview" aria-selected="false">All companies</button>
+    <button class="tab" role="tab" id="t-method" aria-selected="false">How it works</button>
+    <button class="tab theme" id="themeBtn" title="Switch light / dark">◐ Theme</button>
+  </div>
+
+  <section id="p-company">
+    <div class="controls">
+      <label for="co"><b>Company</b></label>
+      <select id="co"></select>
+      <span id="roleTag"></span>
+    </div>
+    <div class="grid">
+      <div class="card"><h3 id="riskTitle">Risk level</h3><div class="big" id="risk"></div><div class="muted" id="riskWhy"></div></div>
+      <div class="card"><h3>Restatement notice</h3><div class="big" id="event"></div><div class="muted" id="eventSub"></div></div>
+      <div class="card"><h3>Earliest warning before the notice</h3><div class="big" id="lead"></div><div class="muted" id="leadSub"></div></div>
+    </div>
+    <div class="charts">
+      <div class="card"><h3>Beneish M-score (above −1.78 = risk zone)</h3><div class="chartbox"><canvas id="cM"></canvas></div></div>
+      <div class="card"><h3>Days of sales not yet collected</h3><div class="chartbox"><canvas id="cD"></canvas></div></div>
+      <div class="card"><h3>10-K similarity with prior year (low = big rewrite)</h3><div class="chartbox"><canvas id="cS"></canvas></div></div>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <div class="card" style="grid-column: 1 / -1"><h3>Why it was flagged — plain English</h3><ul class="reasons" id="reasons"></ul></div>
+      <div class="card" style="grid-column: 1 / -1"><h3>EDGAR warning timeline</h3><div class="scroll"><table id="warn"></table></div></div>
+      <div class="card" style="grid-column: 1 / -1"><h3>Data table</h3><div class="scroll"><table id="tbl"></table></div>
+        <p class="note">Values as first reported (what investors saw at the time). ▲ = flag fired. “Misstated” = later changed by the restatement.</p></div>
+    </div>
+  </section>
+
+  <section id="p-overview" class="hidden">
+    <div class="card"><h3>9 restatement cases and 9 clean peers</h3><div class="scroll"><table id="ov"></table></div>
+      <p class="note">Lead time = months before the restatement notice when the signal first fired (within 4 years). Numbers = M-score or 2-of-3 rule. EDGAR warning = late report, auditor change or listing problem.</p></div>
+    <div class="card" style="margin-top:12px"><h3>Accuracy of the numbers signals (company-years reported before the notice)</h3><div class="scroll"><table id="met"></table></div>
+      <p class="note">Precision = share of flags that were real misstatements. Recall = share of misstated years that were flagged. Small sample: 9 cases.</p></div>
+  </section>
+
+  <section id="p-method" class="hidden">
+    <div class="card">
+      <h3>Three layers, all from free public data</h3>
+      <ul>
+        <li><b>Numbers</b> — SEC XBRL financial data, as first reported: Beneish M-score, days of sales not yet collected (DSO), accruals (profit minus cash flow).</li>
+        <li><b>Text</b> — how much of each 10-K was rewritten vs the year before (TF-IDF cosine similarity, the “Lazy Prices” idea).</li>
+        <li><b>EDGAR warnings</b> — machine-readable filing codes: late reports (NT 10-K/10-Q), auditor changes (8-K 4.01), listing problems (8-K 3.01), restatements (8-K 4.02).</li>
+      </ul>
+      <p>For MiMedx the report also covers earnings-release hype vs numbers, insider trading (Form 4) and a sourced news timeline.</p>
+      <h3>Using it going forward</h3>
+      <p>The same checks run on any SEC-listed company today: <code>python3 screen.py TICKER</code> scores the latest three fiscal years and the last three years of filings, and prints a risk level with the reasons. Forensic accountants and auditors can use it to decide where to look first; analysts, lenders and compliance teams can run it across a watchlist.</p>
+      <p class="muted">Ground truth: a fiscal year is “misstated” if revenue, net income, receivables or total assets changed by more than 2% in the restatement. Very large companies are excluded (misstatements too small relative to size). Outputs are risk flags: they mean “look closer”, never “fraud”.</p>
+    </div>
+  </section>
+</main>
+<script>
+/*__DATA__*/
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const $ = id => document.getElementById(id);
+const fmt = (v, d = 2) => v === null || v === undefined ? "—" : Number(v).toFixed(d);
+let charts = [];
+
+const sel = $("co");
+const groups = {};
+DATA.companies.forEach(c => (groups[c.group] = groups[c.group] || []).push(c));
+Object.entries(groups).forEach(([g, list]) => {
+  const og = document.createElement("optgroup"); og.label = g;
+  list.forEach(c => { const o = document.createElement("option"); o.value = c.ticker;
+    o.textContent = `${c.name} (${c.ticker}) — ${c.role === "case" ? "restatement case" : "clean peer"}`; og.appendChild(o); });
+  sel.appendChild(og);
+});
+try { const last = localStorage.getItem("svn_company"); if (last) sel.value = last; } catch (e) {}
+
+function riskOf(c) {
+  // cases: the 3 years reported before the restatement notice; peers: the latest 3 years
+  const ys = c.years.filter(y => c.role === "peer" || (y.filed && c.event && y.filed < c.event));
+  const recent = ys.slice(-3);
+  const n = recent.reduce((a, y) => a + (y.f_m ? 1 : 0) + (y.f_dso ? 1 : 0) + (y.f_acc ? 1 : 0) + (y.f_text ? 1 : 0), 0);
+  const w = c.warnings.filter(x => !x.kind.startsWith("Restatement") && (!c.event || x.date < c.event)).length;
+  const score = n + Math.min(w, 3);
+  if (score >= 4) return ["High", css("--critical"), score];
+  if (score >= 2) return ["Elevated", css("--serious"), score];
+  if (score >= 1) return ["Watch", css("--warning"), score];
+  return ["Low", css("--good"), score];
+}
+
+function lineChart(canvas, labels, data, color, threshold, flags, yTitle) {
+  const ds = [{ label: yTitle, data, borderColor: color, backgroundColor: color, borderWidth: 2, tension: 0,
+               pointRadius: data.map((v, i) => flags[i] ? 6 : 3.5), pointStyle: data.map((v, i) => flags[i] ? "triangle" : "circle"),
+               pointBackgroundColor: data.map((v, i) => flags[i] ? css("--s2") : color), spanGaps: true }];
+  if (threshold !== null) ds.push({ label: "threshold", data: labels.map(() => threshold), borderColor: css("--text-muted"),
+               borderDash: [4, 3], borderWidth: 1, pointRadius: 0 });
+  return new Chart(canvas, { type: "line", data: { labels, datasets: ds },
+    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.dataset.label === "threshold" ? `threshold ${ctx.parsed.y}` : `${yTitle}: ${fmt(ctx.parsed.y)}` + (flags[ctx.dataIndex] ? "  ▲ flag" : "") } } },
+      scales: { x: { ticks: { color: css("--text-secondary") }, grid: { color: css("--border") } },
+                y: { ticks: { color: css("--text-secondary") }, grid: { color: css("--border") } } } } });
+}
+
+function render() {
+  const c = DATA.companies.find(x => x.ticker === sel.value) || DATA.companies[0];
+  try { localStorage.setItem("svn_company", c.ticker); } catch (e) {}
+  $("roleTag").innerHTML = `<span class="pill"><span class="dot" style="background:${c.role === "case" ? css("--s2") : css("--s3")}"></span>${c.role === "case" ? "Restatement case" : "Clean peer"} · ${c.group}</span>`;
+  const [lvl, col, sc] = riskOf(c);
+  $("risk").innerHTML = `<span class="pill" style="font-size:18px"><span class="dot" style="background:${col}"></span>${lvl}</span>`;
+  $("riskTitle").textContent = c.role === "case" ? "Risk level · 3 years before the notice" : "Risk level · latest 3 years";
+  $("riskWhy").textContent = `${sc} point(s): numbers/text flags in those 3 years + EDGAR warnings (max 3)`;
+  $("event").textContent = c.event || "None";
+  $("eventSub").textContent = c.event ? "8-K Item 4.02: past statements can no longer be relied on" : "No restatement notice found on EDGAR";
+  const leads = [c.numbers_lead !== null ? `numbers ${c.numbers_lead} mo` : null, c.warning_lead !== null ? `EDGAR warning ${c.warning_lead} mo` : null].filter(Boolean);
+  $("lead").textContent = c.role === "peer" ? "n/a" : (leads.length ? Math.max(c.numbers_lead || 0, c.warning_lead || 0) + " months" : "missed");
+  $("leadSub").textContent = c.role === "peer" ? "Peers have no restatement" : (leads.join(" · ") || "no early signal within 4 years");
+
+  charts.forEach(ch => ch.destroy()); charts = [];
+  const ys = c.years, L = ys.map(y => y.year);
+  charts.push(lineChart($("cM"), L, ys.map(y => y.M), css("--s1"), -1.78, ys.map(y => y.f_m), "M-score"));
+  charts.push(lineChart($("cD"), L, ys.map(y => y.DSO), css("--s1"), null, ys.map(y => y.f_dso), "DSO (days)"));
+  charts.push(lineChart($("cS"), L, ys.map(y => y.sim), css("--s1"), DATA.summary.peer_sim_cut, ys.map(y => y.f_text), "Similarity"));
+
+  const rs = ys.filter(y => y.reasons.length);
+  $("reasons").innerHTML = rs.length ? rs.map(y => `<li><span class="yr">FY${y.year}</span>${y.filed ? ` <span class="muted">(10-K filed ${y.filed})</span>` : ""}${y.misstated ? ' <span class="pill">later restated</span>' : ""}${c.event && y.filed && y.filed >= c.event ? ' <span class="pill muted">after the notice</span>' : ""}<ul>${y.reasons.map(r => `<li>${r}</li>`).join("")}</ul></li>`).join("")
+                                  : "<li>No numbers or text flags in the scored years.</li>";
+  $("warn").innerHTML = "<tr><th>Date</th><th>Warning</th></tr>" + (c.warnings.length ? c.warnings.map(w => `<tr><td>${w.date}</td><td>${w.kind}</td></tr>`).join("") : '<tr><td colspan="2" class="muted">No warnings 2013–2024</td></tr>');
+  const m = v => v ? " ▲" : "";
+  $("tbl").innerHTML = "<tr><th>FY</th><th>10-K filed</th><th>M-score</th><th>DSO</th><th>Accruals</th><th>10-K similarity</th><th>Misstated</th></tr>" +
+    ys.map(y => `<tr><td>${y.year}</td><td>${y.filed || "—"}</td><td>${fmt(y.M)}${m(y.f_m)}</td><td>${fmt(y.DSO, 0)}${m(y.f_dso)}</td><td>${fmt(y.TATA)}${m(y.f_acc)}</td><td>${fmt(y.sim, 3)}${m(y.f_text)}</td><td>${y.misstated ? "yes" : ""}</td></tr>`).join("");
+}
+
+function renderOverview() {
+  const rows = DATA.companies.map(c => {
+    const [lvl, col] = riskOf(c);
+    return `<tr><td>${c.name} <span class="muted">(${c.ticker})</span></td><td>${c.group}</td><td>${c.role === "case" ? "case" : "peer"}</td><td>${c.event || "—"}</td>
+      <td>${c.role === "case" ? (c.numbers_lead !== null ? c.numbers_lead + " mo" : "missed") : "—"}</td>
+      <td>${c.role === "case" ? (c.warning_lead !== null ? c.warning_lead + " mo" : "missed") : (c.warnings.length ? c.warnings.length + " warnings" : "none")}</td>
+      <td><span class="pill"><span class="dot" style="background:${col}"></span>${lvl}</span></td></tr>`; }).join("");
+  $("ov").innerHTML = "<tr><th>Company</th><th>Industry</th><th>Role</th><th>Restatement notice</th><th>Numbers lead</th><th>EDGAR warning lead</th><th>Risk level</th></tr>" + rows;
+  const lab = { f_m: "M-score > −1.78", f_dso: "DSO jump > 25%", f_acc: "Accruals > 5% of assets", f_combo: "2 of 3 signals" };
+  $("met").innerHTML = "<tr><th>Signal</th><th>Caught</th><th>False alarms</th><th>Precision</th><th>Recall</th><th>Peer-years flagged</th></tr>" +
+    DATA.summary.metrics.map(r => `<tr><td>${lab[r.signal]}</td><td>${r.TP}</td><td>${r.FP}</td><td>${fmt(r.precision)}</td><td>${fmt(r.recall)}</td><td>${Math.round(r.peer_false_alarm_rate * 100)}%</td></tr>`).join("");
+}
+
+function show(tab) {
+  ["company", "overview", "method"].forEach(t => { $("p-" + t).classList.toggle("hidden", t !== tab); $("t-" + t).setAttribute("aria-selected", t === tab); });
+  if (tab === "company") render();
+}
+$("t-company").onclick = () => show("company");
+$("t-overview").onclick = () => show("overview");
+$("t-method").onclick = () => show("method");
+$("themeBtn").onclick = () => {
+  const r = document.documentElement, cur = r.getAttribute("data-theme");
+  const dark = cur ? cur === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  r.setAttribute("data-theme", dark ? "light" : "dark"); render(); renderOverview();
+};
+sel.onchange = render;
+render(); renderOverview();
+</script>
+</body>
+</html>

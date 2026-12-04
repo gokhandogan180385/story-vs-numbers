@@ -1,0 +1,12 @@
+# raw downloads (re-created by the scripts; large)
+data/raw/
+data/gdelt/
+# Python / OS clutter
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+# Word lock files
+~$*
+# screen.py output (ratings of currently listed companies; keep local, never publish)
+data/screen_results.csv

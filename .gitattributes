@@ -1,0 +1,3 @@
+# Built files: keep GitHub language stats on the Python code
+dashboard.html linguist-generated
+dashboard_template.html linguist-vendored

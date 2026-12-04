@@ -1,0 +1,5 @@
+signal,TP,FP,FN,TN,precision,recall,peer_false_alarm_rate
+f_m,3,16,8,106,0.16,0.27,0.07
+f_dso,3,16,8,106,0.16,0.27,0.13
+f_acc,0,6,11,116,0.0,0.0,0.03
+f_combo,3,9,8,113,0.25,0.27,0.07
