@@ -1,0 +1,12 @@
+date,layer,event,source,source_quality
+2016-02-29,model,M-score flags FY2015 (10-K filed),EDGAR 10-K + this pilot,verified
+2017-03-01,company,Company says yearlong internal audit found no wrongdoing (month only),Wikipedia: MiMedx,secondary
+2017-09-01,news,SEC investigation begins (month only),Wikipedia: MiMedx,secondary
+2017-10-31,news,Short sellers (Aurelius Value; Viceroy Research) publish channel-stuffing allegations; CEO attacks short sellers,BioSpace; New York Post 2017-10-31,secondary
+2018-02-20,edgar,Earnings postponed; Audit Committee investigation of sales and distribution practices (8-K Items 2.02/7.01),EDGAR 8-K,verified
+2018-03-02,edgar,Late-filing notice for FY2017 10-K (NT 10-K),EDGAR,verified
+2018-03-05,edgar,Nasdaq listing deficiency (8-K Item 3.01),EDGAR,verified
+2018-06-07,edgar,Restatement notice: prior statements unreliable (8-K Item 4.02); CEO out,EDGAR 8-K; Audit Analytics; BioSpace,verified
+2018-11-07,edgar,Nasdaq delisting (8-K Item 3.01),EDGAR 8-K; WSJ 2018-11-07,verified
+2018-12-07,edgar,Auditor change (8-K Item 4.01),EDGAR 8-K,verified
+2020-03-17,edgar,Restated 10-K filed,EDGAR,verified

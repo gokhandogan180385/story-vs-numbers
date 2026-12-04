@@ -1,0 +1,19 @@
+ticker,role,group,event,first_warning,first_warning_kind,n_warnings_before,lead_months
+MDXG,case,Medical devices,2018-06-07,2017-08-10,auditor change,5,9.9
+OSIR,case,Medical devices,2015-11-20,2013-09-25,auditor change,4,25.9
+IART,peer,Medical devices,,,,0,
+SNCR,case,Software,2017-06-13,2017-05-12,NT 10-Q,2,1.1
+PRGS,peer,Software,,,,0,
+CSGS,peer,Software,,,,0,
+SMCI,case,Computer hardware,2018-11-15,2015-08-31,NT 10-K,16,38.6
+NTAP,peer,Computer hardware,,,,0,
+GVA,case,Construction,2020-07-27,2020-03-03,NT 10-K,3,4.8
+STRL,peer,Construction,,,,0,
+ROAD,peer,Construction,,,,0,
+PLUG,case,Fuel cells,2021-03-16,2021-03-02,NT 10-K,1,0.5
+FCEL,peer,Fuel cells,,2015-08-14,"NT 10-Q, listing problem",4,
+IDEX,case,Vehicles,2021-11-16,2018-02-22,auditor change,5,44.8
+BLBD,peer,Vehicles,,2014-07-07,"NT 10-Q, auditor change, listing problem",10,
+TUP,case,Consumer products,2023-03-16,2020-02-27,NT 10-K,1,36.6
+LCUT,peer,Consumer products,,,,0,
+TIO,case,Agri-fintech,2023-12-26,2020-01-24,listing problem,17,47.1
